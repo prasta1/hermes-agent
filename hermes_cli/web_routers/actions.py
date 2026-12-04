@@ -563,11 +563,29 @@ async def _build_update_check_payload(*, force: bool, profile: Optional[str]) ->
         behind = None
 
     payload["behind"] = behind
+    if isinstance(status, dict):
+        # Pass through the source check's own verdict fields so the desktop can
+        # distinguish a known, non-network condition (e.g. a fork-only branch
+        # the official origin does not advertise) from a genuine outage.
+        payload["localOnly"] = bool(status.get("localOnly"))
+        payload["branch"] = status.get("branch")
+        payload["currentBranch"] = status.get("currentBranch")
+        payload["dirty"] = bool(status.get("dirty"))
     if behind is None:
         if status.get("channel") is not None or status.get("branch") is not None:
             payload["channel"] = status.get("channel")
             payload["branch"] = status.get("branch")
-        payload["message"] = "Couldn't reach the update source — try again later."
+        # The source check distinguishes a genuine network failure from a
+        # known, non-network condition (e.g. a fork-only branch that the
+        # official origin does not advertise). Pass the real reason through
+        # instead of collapsing every null into "couldn't reach the update
+        # source" — that copy made a custom-branch checkout read as a network
+        # outage in the desktop's update panel.
+        reason = status.get("error") if isinstance(status, dict) else None
+        if reason and reason not in ("fetch-failed", "head-unavailable"):
+            payload["message"] = status.get("message") or "Update check could not run."
+        else:
+            payload["message"] = "Couldn't reach the update source — try again later."
     else:
         payload.update(
             channel=status.get("channel"),
