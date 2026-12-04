@@ -174,7 +174,9 @@ def _fallback_profile_dicts(profiles_mod) -> list[dict[str, Any]]:
         for entry in entries:
             home = Path(entry.path)
             # Live only, like list_profiles: a tombstoned dir is a recovery notice (unfinished_deletes).
-            if (not entry.is_dir() or not profiles_mod._PROFILE_ID_RE.match(entry.name)
+            # Carry the 0.23.6 exclusion of the default home: the fallback list is non-default entries only.
+            if (not entry.is_dir() or entry.name == "default"
+                    or not profiles_mod._PROFILE_ID_RE.match(entry.name)
                     or not _safe(lambda: profiles_mod.named_profile_is_live(home), False)):
                 continue
             profiles.append(_fallback_profile_entry(
