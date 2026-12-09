@@ -6,7 +6,8 @@ A new file never conflicts, so the adapter carries only a few hook lines that ca
 
 Two entry points, one per delivery path:
 
-- ``rest_payload`` — the cron standalone REST sender (no gateway running) posts this JSON body.
+- ``text_body`` — the cron standalone REST sender's message body: a wrapped brief as one embed,
+  anything else as plain ``{"content": ...}``.
 - ``send`` — the live gateway adapter sends a ``discord.Embed`` through the channel object.
 
 Both return ``None`` for content that is not a wrapped cron brief, and the caller falls through
@@ -87,6 +88,16 @@ def parse_brief_content(content: str) -> Optional[dict]:
         'color': color,
         'footer': footer_match.group(1).strip() if footer_match else None,
     }
+
+
+def text_body(content: str, metadata: Optional[dict]) -> dict:
+    """REST body for ``content``: a wrapped brief as a native embed, anything else as plain text.
+
+    Owns the brief-vs-plain decision so ``_standalone_send`` (CC-capped upstream) stays branch-free.
+    """
+    if metadata and metadata.get("brief_embed"):
+        return rest_payload(content) or {"content": content}
+    return {"content": content}
 
 
 def rest_payload(content: str, job_id: Optional[str] = None) -> Optional[dict]:

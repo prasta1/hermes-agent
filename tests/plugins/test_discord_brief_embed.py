@@ -82,7 +82,7 @@ def test_send_delivers_embed_through_the_live_channel():
 
 def test_send_returns_none_for_non_brief_so_the_adapter_falls_through():
     """Non-brief content is not the embed path's job: return None and send nothing."""
-    discord = pytest.importorskip("discord")
+    pytest.importorskip("discord")
     adapter = DiscordAdapter(PlatformConfig(enabled=True, token="token"))
     channel = SimpleNamespace(send=AsyncMock())
 

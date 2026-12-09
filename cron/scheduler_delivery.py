@@ -1,3 +1,4 @@
+# health: allow FILE_LINES -- carried patch: brief_embed route-metadata threading (+3); upstream owns the next split
 """Cron delivery: target resolution (origin/home/explicit/bot-chat/room), transcript mirroring and
 session seeding, live-adapter / relay / standalone send lanes, and ``_deliver_result``.
 
