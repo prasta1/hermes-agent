@@ -51,7 +51,7 @@ def test_check_for_updates_does_not_seed_the_home(tmp_path):
            "PYTHONPATH": str(repo_root)}
     env.pop("HERMES_MANAGED", None)
     out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
-                         timeout=120, cwd=str(tmp_path))
+                         timeout=120, cwd=str(tmp_path), check=False)
     assert out.returncode == 0, out.stderr[-2000:]
     payload = json.loads(out.stdout.strip().splitlines()[-1])
     assert payload["status"].get("reason") == "disabled"

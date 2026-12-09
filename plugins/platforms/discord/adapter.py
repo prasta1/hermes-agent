@@ -6850,9 +6850,7 @@ async def _standalone_send(
             url = _rest_url(f"channels/{chat_id}/messages")
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30), **_sess_kw) as session:
             if message.strip() or not media_files:
-                _body = {"content": message}
-                if metadata and metadata.get("brief_embed"):  # local patch: infra briefs as native embeds
-                    _body = brief_embed.rest_payload(message) or _body
+                _body = brief_embed.text_body(message, metadata)  # local patch: briefs as native embeds
                 last_data, err = await _post_paced(session, url, _standalone_response_json_or_error, "Discord API error",
                                                    headers=json_headers, json=_body, **_req_kw)
                 if err:  # paced: a 429 waits retry_after and retries, so a long split never floods (#152012)
