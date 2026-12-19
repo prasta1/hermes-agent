@@ -23,6 +23,40 @@ export function setPortalSidebarStyle(style: PortalSidebarStyle): void {
   $portalSidebarStyle.set(style)
 }
 
+/**
+ * Whether the sidebar pins this machine's own section (the `local` machine of
+ * store/portal-agent-order.ts) to the bottom of the pane — below every other machine's list —
+ * instead of rendering it in machine order. Saved and shared like $portalSidebarStyle: a
+ * machine-level UI preference (lib/ui-preferences/keys.ts), absent at the default.
+ */
+export const $portalSidebarPinLocalMachine = persistentAtom<boolean>(
+  'hermes.desktop.portalSidebarPinLocalMachine.v1',
+  false,
+  {
+    decode: raw => raw === 'true',
+    encode: value => (value ? 'true' : null)
+  }
+)
+
+export function setPortalSidebarPinLocalMachine(pinned: boolean): void {
+  $portalSidebarPinLocalMachine.set(pinned)
+}
+
+/** When the pin is on, lift the local machine (machine-order's `local` key) out of the list order:
+ *  it docks below the list and the other machines keep their saved order. */
+export function splitPinnedLocalMachine<T>(
+  entries: readonly [string, T][],
+  pinned: boolean
+): { list: readonly [string, T][]; local: null | readonly [string, T] } {
+  if (!pinned) {
+    return { list: entries, local: null }
+  }
+
+  const local = entries.find(([key]) => key === 'local') ?? null
+
+  return { list: local ? entries.filter(([key]) => key !== 'local') : entries, local }
+}
+
 /** Slim and rows: one-line cards with a bare count, and the chrome the cards repeat folded away. */
 export function isCondensedSidebarStyle(style: PortalSidebarStyle): boolean {
   return style !== 'cards'

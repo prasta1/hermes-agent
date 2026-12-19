@@ -3,14 +3,17 @@ import './appearance-thumbnails.css'
 import { useStore } from '@nanostores/react'
 import { type ReactNode, useId, useState } from 'react'
 
+import { Switch } from '@/components/ui/switch'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { recordIaAction } from '@/store/ia-metrics'
 import { themeModePick } from '@/store/ia-metrics-contract'
 import {
+  $portalSidebarPinLocalMachine,
   $portalSidebarStyle,
   PORTAL_SIDEBAR_STYLES,
   type PortalSidebarStyle,
+  setPortalSidebarPinLocalMachine,
   setPortalSidebarStyle
 } from '@/store/portal-sidebar-style'
 import { useTheme } from '@/themes/context'
@@ -199,6 +202,23 @@ export function SidebarViewRow() {
       description={copy.sidebarViews[preview ?? style][1]}
       id={settingElementId(SETTING_IDS.appearance.sidebarStyle)}
       title={copy.sidebarView}
+    />
+  )
+}
+
+/** Pin "This device" to the bottom (store/portal-sidebar-style.ts): docks this machine's section
+ *  under every other machine's list instead of its saved slot in the order. */
+export function SidebarPinLocalMachineRow() {
+  const { locale } = useI18n()
+  const [title, description] = appearanceThemeCopy(locale).pinLocalMachine
+  const pinned = useStore($portalSidebarPinLocalMachine)
+
+  return (
+    <ListRow
+      action={<Switch checked={pinned} onCheckedChange={setPortalSidebarPinLocalMachine} size="xs" />}
+      description={description}
+      id={settingElementId(SETTING_IDS.appearance.pinLocalMachine)}
+      title={title}
     />
   )
 }

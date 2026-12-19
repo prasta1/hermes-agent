@@ -385,6 +385,16 @@ export const SETTINGS_MANIFEST = {
         return { label: theme.sidebarView, description: theme.sidebarViews.cards[1] }
       }
     },
+    pinLocalMachine: {
+      subpage: 'general',
+      keywords: ['sidebar', 'pin', 'pinned', 'bottom', 'docked', 'this device', 'machine', 'device', 'order'],
+      available: portal => portal,
+      copy: (_t, _portal, locale) => {
+        const theme = appearanceThemeCopy(locale)
+
+        return { label: theme.pinLocalMachine[0], description: theme.pinLocalMachine[1] }
+      }
+    },
     artwork: {
       subpage: 'general',
       keywords: ['artwork', 'art', 'background', 'wallpaper', 'canvas', 'visual', 'paint'],

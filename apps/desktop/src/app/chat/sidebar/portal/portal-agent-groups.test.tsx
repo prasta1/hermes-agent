@@ -22,6 +22,7 @@ import { $fleetRoster } from '@/store/fleet-roster'
 import { previewInterfaceMode } from '@/store/interface-mode'
 import { $sidebarShowArchived, $sidebarStatusFilter } from '@/store/layout'
 import { $portalAgentOrderByMachine, $portalMachineOrder } from '@/store/portal-agent-order'
+import { $portalSidebarPinLocalMachine } from '@/store/portal-sidebar-style'
 import * as profile from '@/store/profile'
 import {
   $activeSessionId,
@@ -207,6 +208,7 @@ afterEach(() => {
   $sidebarShowArchived.set(false)
   $portalAgentOrderByMachine.set({})
   $portalMachineOrder.set([])
+  $portalSidebarPinLocalMachine.set(false)
   $hiddenSidebarAgents.set([])
   profile.$profiles.set([])
   $connection.set(null)
@@ -839,6 +841,43 @@ it('HADESK-334: keeps all-hidden machines out of the Move up / Move down order',
   expect(
     screen.getByRole('button', { name: en.sidebar.gatewayGroups.moveDown }).hasAttribute('disabled')
   ).toBe(false)
+})
+
+it("pins this device's section to the bottom of the pane when the pin is set", () => {
+  // A null connection id is this device's machine: machineOrderKey keys it 'local'.
+  $fleetRoster.set({
+    agents: [installed('studio', 'default'), installed('lab', 'ops')],
+    sources: [source('studio'), source('lab'), { ...source(''), label: 'This device' } as never]
+  } as never)
+  const view = mount([
+    agent('studio', 'default', 'Studio'),
+    agent('lab', 'ops', 'Lab box'),
+    agent('', 'home', 'Home')
+  ])
+  const sections = () => [...view.container.querySelectorAll<HTMLElement>('[data-slot="gateway-group"]')]
+
+  // Default: machines render in their order, nothing docked.
+  expect(sections().every(section => section.closest('.portal-sidebar-foot') === null)).toBe(true)
+
+  act(() => {
+    $portalSidebarPinLocalMachine.set(true)
+  })
+
+  const docked = sections()
+
+  // Only the last machine sits in the pane's footer, and it is this device's own machine.
+  expect(docked.length).toBeGreaterThan(1)
+  expect(docked.at(-1)!.closest('.portal-sidebar-foot')).toBeTruthy()
+  expect(docked.slice(0, -1).every(section => section.closest('.portal-sidebar-foot') === null)).toBe(true)
+  expect(
+    within(docked.at(-1)!).getByRole('button', { name: new RegExp(`^${en.profiles.newProfile}.*: Home$`) })
+  ).toBeTruthy()
+
+  act(() => {
+    $portalSidebarPinLocalMachine.set(false)
+  })
+
+  expect(sections().every(section => section.closest('.portal-sidebar-foot') === null)).toBe(true)
 })
 
 describe('Bot Mode roster sections', () => {
